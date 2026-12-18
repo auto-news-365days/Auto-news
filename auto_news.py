@@ -99,7 +99,7 @@ hashtags: ৩টা হ্যাশট্যাগের তালিকা
 def summarize(item):
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        "gemini-2.5-flash:generateContent"
+        ""gemini-flash-latest:generateContent""
     )
     body = {
         "contents": [{
