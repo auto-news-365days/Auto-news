@@ -8,7 +8,7 @@ import subprocess
 
 import feedparser
 import requests
-import anthropic
+
 from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFont
 
