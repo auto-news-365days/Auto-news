@@ -13,7 +13,7 @@ from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFont
 
 # ============ সেটিংস ============
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 FB_PAGE_ID = os.getenv("FB_PAGE_ID")
 FB_PAGE_TOKEN = os.getenv("FB_PAGE_TOKEN")
 
@@ -31,7 +31,7 @@ OUTPUT_DIR = "output"
 SEEN_FILE = "seen.txt"
 API = "https://graph.facebook.com/v19.0"
 
-client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+
 
 
 def find_font():
@@ -97,15 +97,28 @@ hashtags: ৩টা হ্যাশট্যাগের তালিকা
 
 
 def summarize(item):
-    msg = client.messages.create(
-        model="claude-sonnet-4-5",
-        max_tokens=800,
-        messages=[{
-            "role": "user",
-            "content": PROMPT.format(title=item["title"], source=item["source"]),
-        }],
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        "gemini-2.5-flash:generateContent"
     )
-    text = msg.content[0].text.strip()
+    body = {
+        "contents": [{
+            "parts": [{
+                "text": PROMPT.format(
+                    title=item["title"], source=item["source"]
+                )
+            }]
+        }],
+        "generationConfig": {"responseMimeType": "application/json"},
+    }
+    r = requests.post(
+        url,
+        headers={"x-goog-api-key": GEMINI_API_KEY},
+        json=body,
+        timeout=60,
+    )
+    r.raise_for_status()
+    text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
     text = text.replace("```json", "").replace("```", "").strip()
     return json.loads(text)
 
